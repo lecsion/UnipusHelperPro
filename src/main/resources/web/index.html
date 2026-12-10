@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>Unipus Helper Pro</title>
+    <link rel="icon" href="/assets/icon.png">
+    <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
+
+<div id="app" class="app-shell">
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="Unipus Helper Pro">
+            <img src="/assets/icon.png" alt="" class="brand-logo">
+            <span class="brand-copy">
+                <strong>Unipus Helper Pro</strong>
+                <small>WebView2 Edition</small>
+            </span>
+        </a>
+
+        <div class="topbar-actions">
+            <span id="connectionPill" class="connection-pill is-connecting">
+                <i></i><span id="connectionText">连接中</span>
+            </span>
+            <button class="icon-button" id="themeButton" type="button" title="切换主题" aria-label="切换主题">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 8.8 8.8c0-.5-.4-.9-.9-.9h-1.1a6.8 6.8 0 0 1-6.8-6.8V3.9c0-.4-.4-.7-.8-.7H12Z"/></svg>
+            </button>
+            <button class="ghost-button" id="logsButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Zm2.2 4.2h9.6M7.2 12h9.6M7.2 15.3h6.2"/></svg>
+                运行日志
+            </button>
+            <button class="ghost-button" id="networkButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16M4 12h16M4 16.5h9M7 4v16"/></svg>
+                网络
+            </button>
+            <button class="primary-button" id="addTaskButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                添加账号
+            </button>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="hero-card">
+            <div class="hero-copy">
+                <span class="eyebrow"><i></i> U校园学习任务控制台</span>
+                <h1>把重复的课程任务，<span>交给队列。</span></h1>
+                <p>登录账号后选择教程，任务会在后台自动运行。所有作答逻辑仍由原项目 Java 核心执行，WebView2 只负责呈现与操作。</p>
+                <div class="hero-tags">
+                    <span>本地运行</span>
+                    <span>账号不离开本机</span>
+                    <span>实时进度</span>
+                </div>
+            </div>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <span>任务总数</span>
+                    <strong id="statTotal">0</strong>
+                    <small>已添加账号</small>
+                </div>
+                <div class="stat-card accent">
+                    <span>正在运行</span>
+                    <strong id="statRunning">0</strong>
+                    <small>后台线程</small>
+                </div>
+                <div class="stat-card success">
+                    <span>已完成</span>
+                    <strong id="statCompleted">0</strong>
+                    <small>学习任务</small>
+                </div>
+                <div class="stat-card">
+                    <span>总进度</span>
+                    <strong id="statProgress">0%</strong>
+                    <small>必修知识点</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-head">
+            <div>
+                <span class="section-kicker">TASK QUEUE</span>
+                <h2>学习任务</h2>
+            </div>
+            <div class="section-actions">
+                <button class="text-button" id="reportButton" type="button">生成诊断报告</button>
+                <button class="text-button danger-text" id="clearButton" type="button">清空任务</button>
+            </div>
+        </section>
+
+        <section id="taskGrid" class="task-grid" aria-live="polite"></section>
+    </main>
+
+    <footer class="footer">
+        <span>Unipus Helper Pro · 本工具仅供学习与研究使用</span>
+        <span id="versionText">WebView2 Edition</span>
+    </footer>
+</div>
+
+<aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+        <div>
+            <span class="section-kicker">DEBUG CONSOLE</span>
+            <h2 id="drawerTitle">运行日志</h2>
+        </div>
+        <button class="icon-button" id="drawerClose" type="button" aria-label="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+    </div>
+    <div class="drawer-tabs">
+        <button class="drawer-tab is-active" data-drawer-tab="logs" type="button">日志</button>
+        <button class="drawer-tab" data-drawer-tab="network" type="button">网络请求</button>
+    </div>
+    <div id="logsPanel" class="drawer-panel">
+        <div class="drawer-toolbar">
+            <label class="search-field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></svg>
+                <input id="logSearch" type="search" placeholder="筛选日志…" autocomplete="off">
+            </label>
+            <select id="logLevel" class="compact-select" aria-label="日志级别">
+                <option value="ALL">全部级别</option>
+                <option value="DEBUG">DEBUG+</option>
+                <option value="INFO">INFO+</option>
+                <option value="WARN">WARN+</option>
+                <option value="ERROR">ERROR</option>
+            </select>
+            <button class="small-button" id="clearLogsButton" type="button">清空</button>
+        </div>
+        <div id="logList" class="log-list"></div>
+    </div>
+    <div id="networkPanel" class="drawer-panel" hidden>
+        <div class="drawer-toolbar">
+            <label class="search-field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></svg>
+                <input id="networkSearch" type="search" placeholder="筛选 URL…" autocomplete="off">
+            </label>
+            <button class="small-button" id="refreshNetworkButton" type="button">刷新</button>
+            <button class="small-button" id="clearNetworkButton" type="button">清空</button>
+        </div>
+        <div id="networkList" class="network-list"></div>
+    </div>
+</aside>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root" aria-live="assertive"></div>
+
+<div id="fatal" class="fatal-screen" hidden>
+    <div class="fatal-card">
+        <span class="fatal-icon">!</span>
+        <h1>无法连接本地引擎</h1>
+        <p id="fatalMessage">请关闭程序后重新启动。</p>
+        <button class="primary-button" id="reloadButton" type="button">重新加载</button>
+    </div>
+</div>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>
